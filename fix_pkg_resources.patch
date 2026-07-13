@@ -1,0 +1,26 @@
+--- a/interpreter/core/utils/system_debug_info.py
++++ b/interpreter/core/utils/system_debug_info.py
+@@ -1,6 +1,6 @@
+ import platform
+ import subprocess
+-import pkg_resources
++from importlib.metadata import version, distributions
+ 
+ import psutil
+ import toml
+@@ -24,7 +24,7 @@
+         oi_version_pkg = str(e)
+     try:
+-        oi_version_pkg = pkg_resources.get_distribution("open-interpreter").version
++        oi_version_pkg = version("open-interpreter")
+     except Exception as e:
+         oi_version_pkg = str(e)
+     oi_version = oi_version_cmd, oi_version_pkg
+@@ -57,7 +57,7 @@
+     dependencies.update(dev_dependencies)
+ 
+-    installed_packages = {dist.metadata['Name'].lower(): dist.version for dist in pkg_resources.working_set}
++    installed_packages = {dist.metadata['Name'].lower(): dist.version for dist in distributions()}
+ 
+     mismatches = []
+     for package, version_info in dependencies.items():

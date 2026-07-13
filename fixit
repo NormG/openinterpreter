@@ -1,0 +1,22 @@
+# 1. Find the file within the project directory
+# We search for 'system_debug_info.py' specifically within the 'sdk' directory
+TARGET=$(find sdk -name "system_debug_info.py")
+cd ~/Projects/openinterpreter
+if [ -z "$TARGET" ]; then
+    echo "Error: Could not find the source file in the sdk/ directory."
+    exit 1
+else
+    echo "Source file found at: $TARGET"
+fi
+
+# 2. Use sed to perform the surgical replacement
+# We replace the lines directly in the file
+sed -i 's/import pkg_resources/from importlib.metadata import version, distributions/' "$TARGET"
+sed -i 's/pkg_resources.get_distribution("open-interpreter").version/version("open-interpreter")/' "$TARGET"
+sed -i 's/pkg_resources.working_set/distributions()/' "$TARGET"
+
+echo "✅ Patch applied to the source code: $TARGET"
+
+# 3. Verify the change
+echo "--- Verification ---"
+grep "importlib.metadata" "$TARGET"
